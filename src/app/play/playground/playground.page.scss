@@ -136,13 +136,15 @@ ion-toolbar {
 
   .presets-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
 
     ion-button {
-      --padding-start: 0.25rem;
-      --padding-end: 0.25rem;
-      font-size: 0.85rem;
+      --padding-start: 0.5rem;
+      --padding-end: 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      height: 48px;
       min-width: 0;
     }
   }
@@ -264,7 +266,7 @@ ion-footer ion-toolbar {
     min-width: 300px;
 
     .presets-grid {
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 }

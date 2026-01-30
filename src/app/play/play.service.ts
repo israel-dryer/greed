@@ -215,7 +215,7 @@ export class PlayService {
         case 'lose_full_bank':
           outcome = 'PENALTY';
           penaltyApplied = turnPoints;
-          finalTotal = currentTotal; // No change
+          finalTotal = Math.max(0, currentTotal - turnPoints); // Subtract turn points
           break;
         case 'lose_overshoot_only':
           outcome = 'BANK';
@@ -257,14 +257,8 @@ export class PlayService {
     const segments = [...this.draftSegments()];
     const usedCarryOver = segments.some(s => s.source === 'carry_over');
 
-    let deltaApplied: number;
     let outcome: TurnOutcomeType = preview.outcome;
-
-    if (outcome === 'PENALTY') {
-      deltaApplied = 0; // No change to total
-    } else {
-      deltaApplied = preview.finalTotal - this.currentPlayerTotal();
-    }
+    let deltaApplied = preview.finalTotal - this.currentPlayerTotal();
 
     const turn = await this.createTurn(
       game,

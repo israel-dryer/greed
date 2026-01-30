@@ -102,12 +102,6 @@
             {{ preview.cantBankReason }}
           </div>
         }
-        @if (preview.wouldOvershoot && preview.outcome === 'PENALTY') {
-          <div class="bank-warning penalty">
-            <ion-icon name="alert-circle"></ion-icon>
-            Overshoots by {{ formatNumber(preview.exceededBy) }} - Will lose this turn!
-          </div>
-        }
       }
     </div>
   </ion-content>
@@ -191,8 +185,8 @@
         @if (bankPreview(); as preview) {
           <div class="penalty-details">
             <p>Banking {{ formatNumber(preview.turnPoints) }} would exceed the target by {{ formatNumber(preview.exceededBy) }}.</p>
-            <p><strong>You will lose all points from this turn.</strong></p>
-            <p>Your total will remain at {{ formatNumber(playService.currentPlayerTotal()) }}.</p>
+            <p><strong>You will lose {{ formatNumber(preview.turnPoints) }} points as a penalty.</strong></p>
+            <p>Your total will drop to {{ formatNumber(preview.finalTotal) }}.</p>
           </div>
         }
         <div class="penalty-actions">

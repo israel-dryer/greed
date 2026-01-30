@@ -91,6 +91,15 @@ export class PlayService {
     return game.lastBank.amount;
   });
 
+  // Check if a player is eligible for carry-over (ignoring draft state)
+  private isEligibleForCarryOver(game: GreedGame, playerId: number): boolean {
+    if (!game.rules.allowCarryOverBank) return false;
+    if (!game.lastBank) return false;
+    if (!game.onBoard[playerId]) return false;
+    if (game.lastBank.playerId === playerId) return false;
+    return game.lastBank.amount > 0;
+  }
+
   lastBankPlayer = computed(() => {
     const game = this.activeGame();
     if (!game?.lastBank) return undefined;
@@ -289,6 +298,9 @@ export class PlayService {
         turnId: turn.id!,
         at: Date.now()
       };
+    } else if (this.isEligibleForCarryOver(game, player.id)) {
+      // Player was eligible for carry-over but didn't use it or got a penalty - reset
+      lastBank = null;
     }
 
     await this.advanceTurn(game, newTotals, newOnBoard, lastBank);
@@ -314,8 +326,13 @@ export class PlayService {
       {}
     );
 
-    // Don't update lastBank on bust - it remains from previous bank
-    await this.advanceTurn(game, game.totals, game.onBoard, game.lastBank);
+    // Clear lastBank if player was eligible for carry-over (whether they used it or not)
+    let lastBank = game.lastBank;
+    if (this.isEligibleForCarryOver(game, player.id)) {
+      lastBank = null;
+    }
+
+    await this.advanceTurn(game, game.totals, game.onBoard, lastBank);
 
     return turn;
   }
@@ -425,6 +442,13 @@ export class PlayService {
 
     const sortedTurns = activeTurns.sort((a, b) => a.turnNumber - b.turnNumber);
     for (const turn of sortedTurns) {
+      // Check if player was eligible for carry-over at the start of this turn
+      const wasEligible = game.rules.allowCarryOverBank &&
+        lastBank !== null &&
+        turn.onBoardBefore &&
+        lastBank.playerId !== turn.playerId &&
+        lastBank.amount > 0;
+
       totals[turn.playerId] = turn.totalAfter;
       onBoard[turn.playerId] = turn.onBoardAfter;
 
@@ -435,6 +459,9 @@ export class PlayService {
           turnId: turn.id!,
           at: turn.endedAt
         };
+      } else if (wasEligible) {
+        // Player was eligible for carry-over but didn't bank positively - reset
+        lastBank = null;
       }
 
       currentPlayerIndex = (turn.playerIndex + 1) % game.playerIds.length;

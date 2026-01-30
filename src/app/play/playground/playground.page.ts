@@ -176,7 +176,7 @@ export class PlaygroundPage implements OnDestroy {
     if (!game) return;
 
     const alertInputs: AlertInput[] = [
-      { label: 'No Winner (Abandon)', type: 'radio', value: null },
+      { label: 'No Winner (Abandon)', type: 'radio', value: null, checked: true },
       ...game.roster.map(player => ({
         label: `${player.name} (${game.totals[player.id]?.toLocaleString() || 0})`,
         type: 'radio' as const,

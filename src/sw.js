@@ -1,5 +1,5 @@
 // Service worker for PWA
-const CACHE_NAME = 'greed-v1.0.1';
+const CACHE_NAME = 'greed-v1.1.0';
 
 self.addEventListener('install', (event) => {
   // Skip waiting to activate new service worker immediately

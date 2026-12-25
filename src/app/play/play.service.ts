@@ -338,7 +338,7 @@ export class PlayService {
     const totalBefore = game.totals[player.id] ?? 0;
     const totalAfter = totalBefore + deltaApplied;
     const onBoardBefore = game.onBoard[player.id] ?? false;
-    const onBoardAfter = outcome === 'BANK' && (onBoardBefore || turnPoints >= game.rules.onBoardThreshold);
+    const onBoardAfter = onBoardBefore || (outcome === 'BANK' && turnPoints >= game.rules.onBoardThreshold);
 
     const turn: Turn = {
       gameId: game.id!,
@@ -439,7 +439,8 @@ export class PlayService {
         lastBank.amount > 0;
 
       totals[turn.playerId] = turn.totalAfter;
-      onBoard[turn.playerId] = turn.onBoardAfter;
+      // Older saved turns may have onBoardAfter = false after a bust or penalty, so check onBoardBefore too
+      onBoard[turn.playerId] = turn.onBoardBefore || turn.onBoardAfter;
 
       if (turn.outcome === 'BANK' && turn.deltaApplied > 0) {
         lastBank = {

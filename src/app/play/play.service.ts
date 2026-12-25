@@ -320,13 +320,8 @@ export class PlayService {
       {}
     );
 
-    // Clear lastBank if player was eligible for carry-over (whether they used it or not)
-    let lastBank = game.lastBank;
-    if (this.isEligibleForCarryOver(game, player.id)) {
-      lastBank = null;
-    }
-
-    await this.advanceTurn(game, game.totals, game.onBoard, lastBank);
+    // A bust always ends the carry-over chain, even if the player wasn't on the board
+    await this.advanceTurn(game, game.totals, game.onBoard, null);
 
     return turn;
   }
@@ -453,8 +448,8 @@ export class PlayService {
           turnId: turn.id!,
           at: turn.endedAt
         };
-      } else if (wasEligible) {
-        // Player was eligible for carry-over but didn't bank positively - reset
+      } else if (turn.outcome === 'BUST' || wasEligible) {
+        // A bust always ends the carry-over; otherwise reset if an eligible player didn't bank positively
         lastBank = null;
       }
 

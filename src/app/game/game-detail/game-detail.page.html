@@ -56,34 +56,34 @@
               <ion-label>Game Info</ion-label>
             </ion-item-divider>
             <ion-item>
-              <ion-input readonly  [value]="getStatusLabel()">
+              <ion-input readonly labelPlacement="stacked" [value]="getStatusLabel()">
                 <ion-label slot="label" color="medium">Status</ion-label>
               </ion-input>
             </ion-item>
             @if (game.status === 'finished' && game.winnerPlayerId) {
               <ion-item>
-                <ion-input readonly  [value]="getWinnerName()">
+                <ion-input readonly labelPlacement="stacked" [value]="getWinnerName()">
                   <ion-label slot="label" color="medium">Winner</ion-label>
                 </ion-input>
               </ion-item>
             }
             <ion-item>
-              <ion-input readonly  [value]="formatDate(game.createdOn)">
+              <ion-input readonly labelPlacement="stacked" [value]="formatDate(game.createdOn)">
                 <ion-label slot="label" color="medium">Date</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="formatDuration()">
+              <ion-input readonly labelPlacement="stacked" [value]="formatDuration()">
                 <ion-label slot="label" color="medium">Duration</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="roundGroups.length">
+              <ion-input readonly labelPlacement="stacked" [value]="roundGroups.length">
                 <ion-label slot="label" color="medium">Rounds</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="turns.length">
+              <ion-input readonly labelPlacement="stacked" [value]="turns.length">
                 <ion-label slot="label" color="medium">Turns</ion-label>
               </ion-input>
             </ion-item>
@@ -93,22 +93,22 @@
               <ion-label>Rules</ion-label>
             </ion-item-divider>
             <ion-item>
-              <ion-input readonly  [value]="formatNumber(game.rules.targetScore)">
+              <ion-input readonly labelPlacement="stacked" [value]="formatNumber(game.rules.targetScore)">
                 <ion-label slot="label" color="medium">Target Score</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="formatNumber(game.rules.onBoardThreshold)">
+              <ion-input readonly labelPlacement="stacked" [value]="formatNumber(game.rules.onBoardThreshold)">
                 <ion-label slot="label" color="medium">On-Board Threshold</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="game.rules.mustHitExactly ? 'Yes' : 'No'">
+              <ion-input readonly labelPlacement="stacked" [value]="game.rules.mustHitExactly ? 'Yes' : 'No'">
                 <ion-label slot="label" color="medium">Hit Goal Exactly</ion-label>
               </ion-input>
             </ion-item>
             <ion-item>
-              <ion-input readonly  [value]="game.rules.allowCarryOverBank ? 'Allowed' : 'Not Allowed'">
+              <ion-input readonly labelPlacement="stacked" [value]="game.rules.allowCarryOverBank ? 'Allowed' : 'Not Allowed'">
                 <ion-label slot="label" color="medium">Carry-Over</ion-label>
               </ion-input>
             </ion-item>

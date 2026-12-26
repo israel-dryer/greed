@@ -11,6 +11,7 @@ import {
   RosterPlayer,
   GameStatus
 } from "../shared/types";
+import { applyBank } from "../shared/scoring";
 import { liveQuery } from "dexie";
 
 export interface BankPreview {
@@ -199,11 +200,6 @@ export class PlayService {
 
     let canBank = true;
     let cantBankReason: string | undefined;
-    let outcome: TurnOutcomeType = 'BANK';
-    let penaltyApplied = 0;
-    let finalTotal = potentialTotal;
-    let wouldOvershoot = false;
-    let exceededBy = 0;
     let wouldGetOnBoard = false;
 
     // Check on-board gating
@@ -222,33 +218,12 @@ export class PlayService {
       cantBankReason = `Minimum bank is ${rules.minBank}`;
     }
 
-    // Check overshoot
-    if (rules.mustHitExactly && potentialTotal > rules.targetScore) {
-      wouldOvershoot = true;
-      exceededBy = potentialTotal - rules.targetScore;
-
-      switch (rules.overshootPenaltyType) {
-        case 'lose_full_bank':
-          outcome = 'PENALTY';
-          penaltyApplied = turnPoints;
-          finalTotal = Math.max(0, currentTotal - turnPoints); // Subtract turn points
-          break;
-        case 'lose_overshoot_only':
-          outcome = 'BANK';
-          penaltyApplied = exceededBy;
-          finalTotal = rules.targetScore; // Cap at target
-          break;
-        case 'cap_at_target':
-          outcome = 'BANK';
-          finalTotal = rules.targetScore;
-          break;
-      }
-    }
+    const { outcome, finalTotal, exceededBy, penaltyApplied } = applyBank(currentTotal, turnPoints, rules);
 
     return {
       turnPoints,
       newTotal: potentialTotal,
-      wouldOvershoot,
+      wouldOvershoot: exceededBy > 0,
       exceededBy,
       penaltyApplied,
       finalTotal,

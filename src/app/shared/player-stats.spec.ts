@@ -56,14 +56,18 @@ describe('AppDb', () => {
       turns: '++id,gameId,playerId,turnNumber,roundNumber,endedAt,[gameId+turnNumber]',
       settings: '++id'
     });
+    // a custom score that was saved as text
+    const textTurn = {...turns[0], segments: [{points: '500', source: 'custom', at: 1}], turnPoints: '0500'};
     await old.table('games').bulkAdd(games);
-    await old.table('turns').bulkAdd(turns);
+    await old.table('turns').bulkAdd([textTurn, ...turns.slice(1)]);
     await old.table('players').add({id: 1, name: 'Ann', isUser: 1, isActive: 1, gamesPlayed: 4, gamesWon: 1});
     old.close();
 
     const db = new AppDb();
     try {
-      expect(await db.players.get(1)).toEqual({id: 1, name: 'Ann', isUser: 1, isActive: 1, ...expected});
+      expect(await db.players.get(1)).toEqual({id: 1, name: 'Ann', isUser: 1, isActive: 1, ...expected, highestGame: 7000});
+      expect((await db.games.get(1))!.totals).toEqual({1: 500, 2: 0});
+      expect((await db.turns.get(1))!.turnPoints).toBe(500);
       expect(await db.games.count()).toBe(4);
       expect(await db.turns.count()).toBe(7);
     } finally {

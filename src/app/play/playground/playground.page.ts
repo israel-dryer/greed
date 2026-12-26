@@ -49,7 +49,8 @@ export class PlaygroundPage implements OnDestroy {
   isPenaltyPreviewModalOpen = false;
   isCustomEntryModalOpen = false;
 
-  customEntryValue = signal<number | null>(null);
+  // The input returns text, even with type="number"
+  customEntryValue = signal<string | null>(null);
   bankPreview = signal<BankPreview | null>(null);
 
   constructor() {
@@ -90,8 +91,8 @@ export class PlaygroundPage implements OnDestroy {
   }
 
   submitCustomEntry() {
-    const value = this.customEntryValue();
-    if (value && value > 0) {
+    const value = Number(this.customEntryValue());
+    if (value > 0) {
       this.playService.addCustom(value);
     }
     this.isCustomEntryModalOpen = false;

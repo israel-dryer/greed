@@ -12,6 +12,7 @@ import {auth, firestore} from './firebase';
 import {AuthService} from './auth.service';
 import {db} from './database';
 import {mergeGameData} from './merge';
+import {repairTextScores} from './scoring';
 import {GameService} from '../game/game.service';
 import {PlayService} from '../play/play.service';
 import {StatisticsService} from './statistics.service';
@@ -182,15 +183,19 @@ export class SyncService {
             turns: await db.turns.toArray()
           };
         const merged = mergeGameData(cloud, local);
-        changedPlayerIds = merged.changedPlayerIds;
+        // An older version may have saved custom scores as text in the cloud
+        const repaired = repairTextScores(merged.games, merged.turns);
+        changedPlayerIds = [...merged.changedPlayerIds, ...repaired.games.flatMap(g => g.playerIds)];
         gameIds = merged.gameIds;
 
         await db.players.clear();
         await db.players.bulkPut(merged.players);
         await db.games.clear();
         await db.games.bulkPut(merged.games);
+        await db.games.bulkPut(repaired.games);
         await db.turns.clear();
         await db.turns.bulkPut(merged.turns);
+        await db.turns.bulkPut(repaired.turns);
       }
       if (cloudSettings) {
         await db.settings.put(cloudSettings, 1);

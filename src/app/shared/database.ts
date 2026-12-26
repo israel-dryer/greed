@@ -1,5 +1,6 @@
 import Dexie, { Table } from "dexie";
 import { calculatePlayerStats } from "./player-stats";
+import { repairTextScores } from "./scoring";
 import { GreedGame, Player, Turn, Settings, DEFAULT_SETTINGS } from "./types";
 
 export class AppDb extends Dexie {
@@ -26,6 +27,20 @@ export class AppDb extends Dexie {
 
     // Losses and highest game were added, and only finished games count now
     this.version(2).upgrade(async tx => {
+      const games = await tx.table<GreedGame>('games').toArray();
+      const turns = await tx.table<Turn>('turns').toArray();
+      await tx.table<Player>('players').toCollection().modify(player => {
+        Object.assign(player, calculatePlayerStats(player.id!, games, turns));
+      });
+    });
+
+    // Custom scores were saved as text, which broke the totals
+    this.version(3).upgrade(async tx => {
+      const repaired = repairTextScores(await tx.table('games').toArray(), await tx.table('turns').toArray());
+      if (repaired.games.length === 0) return;
+      await tx.table('games').bulkPut(repaired.games);
+      await tx.table('turns').bulkPut(repaired.turns);
+
       const games = await tx.table<GreedGame>('games').toArray();
       const turns = await tx.table<Turn>('turns').toArray();
       await tx.table<Player>('players').toCollection().modify(player => {

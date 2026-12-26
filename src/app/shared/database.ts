@@ -1,4 +1,5 @@
 import Dexie, { Table } from "dexie";
+import { calculatePlayerStats } from "./player-stats";
 import { GreedGame, Player, Turn, Settings, DEFAULT_SETTINGS } from "./types";
 
 export class AppDb extends Dexie {
@@ -21,6 +22,15 @@ export class AppDb extends Dexie {
       players: '++id,[isUser+isActive],isUser,isActive',
       turns: '++id,gameId,playerId,turnNumber,roundNumber,endedAt,[gameId+turnNumber]',
       settings: '++id'
+    });
+
+    // Losses and highest game were added, and only finished games count now
+    this.version(2).upgrade(async tx => {
+      const games = await tx.table<GreedGame>('games').toArray();
+      const turns = await tx.table<Turn>('turns').toArray();
+      await tx.table<Player>('players').toCollection().modify(player => {
+        Object.assign(player, calculatePlayerStats(player.id!, games, turns));
+      });
     });
 
     this.on('populate', () => {

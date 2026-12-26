@@ -20,6 +20,9 @@ export class PlayerSummaryComponent {
   lastPlayed = computed(() => this.formatLastPlayed(this.player()));
   gamesPlayed = computed(() => this.player().gamesPlayed.toLocaleString());
   gamesWon = computed(() => this.player().gamesWon.toLocaleString());
+  // The active player restored from local storage may predate these two until it is reloaded
+  gamesLost = computed(() => (this.player().gamesLost ?? 0).toLocaleString());
+  highestGame = computed(() => (this.player().highestGame ?? 0).toLocaleString());
   winRate = computed(() => this.formatWinRate(this.player()));
   turnsTaken = computed(() => this.player().turnsTaken.toLocaleString());
   totalBanked = computed(() => this.player().totalBanked.toLocaleString());

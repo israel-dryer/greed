@@ -29,16 +29,13 @@ export interface RosterPlayer {
   name: string;
 }
 
-export interface Player {
-  id?: number;
-  name: string;
-  isUser: Bool;
-  isActive: Bool;
-
-  // Greed stats
+/** Statistics from finished games. In-progress and abandoned games don't count. */
+export interface PlayerStats {
   lastPlayed: number;
   gamesPlayed: number;
   gamesWon: number;
+  gamesLost: number;
+  highestGame: number;
   turnsTaken: number;
   totalBanked: number;
   largestBank: number;
@@ -47,10 +44,19 @@ export interface Player {
   totalPenalty: number;
 }
 
-export const DEFAULT_PLAYER_STATS: Omit<Player, 'id' | 'name' | 'isUser' | 'isActive'> = {
+export interface Player extends PlayerStats {
+  id?: number;
+  name: string;
+  isUser: Bool;
+  isActive: Bool;
+}
+
+export const DEFAULT_PLAYER_STATS: PlayerStats = {
   lastPlayed: 0,
   gamesPlayed: 0,
   gamesWon: 0,
+  gamesLost: 0,
+  highestGame: 0,
   turnsTaken: 0,
   totalBanked: 0,
   largestBank: 0,

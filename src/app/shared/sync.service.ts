@@ -206,7 +206,11 @@ export class SyncService {
       await this.playService.reloadActiveGame(id === undefined ? undefined : await db.games.get(id));
     }
 
-    for (const id of changedPlayerIds) {
+    // Players saved to the cloud by an older version don't have all the statistics yet
+    const outdatedPlayerIds = (await db.players.toArray())
+      .filter(p => p.gamesLost === undefined)
+      .map(p => p.id!);
+    for (const id of new Set([...changedPlayerIds, ...outdatedPlayerIds])) {
       await this.statisticsService.updatePlayerStatsById(id);
     }
 

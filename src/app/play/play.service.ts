@@ -129,6 +129,22 @@ export class PlayService {
     this.turns.set(gameTurns);
   }
 
+  /** Replace the active game after a sync, which may have changed its ids or progress. */
+  async reloadActiveGame(game: GreedGame | undefined) {
+    if (game?.status !== 'in_progress') {
+      this.gameService.setActiveGame(null);
+      this.activeGame.set(undefined);
+      this.turns.set([]);
+      this.clearDraft();
+      return;
+    }
+    // Keep the points entered so far if it's still the same turn
+    const draft = this.activeGame()?.turnNumber === game.turnNumber ? this.draftSegments() : [];
+    this.gameService.setActiveGame(game);
+    await this.startGame(game);
+    this.draftSegments.set(draft);
+  }
+
   // ===== Draft Management =====
 
   addPreset(points: number) {
